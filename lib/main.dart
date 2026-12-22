@@ -49,7 +49,7 @@ class MyApp extends StatelessWidget {
       title: 'Demo Chat',
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0B141A),
+        scaffoldBackgroundColor: const Color(0xFF000000),
 
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF202C33),
@@ -265,9 +265,9 @@ class ChatBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: message.isMe
               ? const Color(0xFF005C4B)
-              : const Color(0xFF202C33),
+              : const Color(0xFF151515),
 
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(22),
         ),
 
         child: Column(
