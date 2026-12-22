@@ -5,6 +5,40 @@ void main() {
   runApp(const MyApp());
 }
 
+// 1. English to Telugu translation function
+String translateToTelugu(String message) {
+  const Map<String, String> translations = {
+    'hello': 'హలో',
+    'hi': 'హాయ్',
+    'how are you': 'మీరు ఎలా ఉన్నారు?',
+    'how are you?': 'మీరు ఎలా ఉన్నారు?',
+    'i am fine': 'నేను బాగున్నాను',
+    'good morning': 'శుభోదయం',
+    'good night': 'శుభరాత్రి',
+    'thank you': 'ధన్యవాదాలు',
+    'welcome': 'స్వాగతం',
+    'what are you doing': 'మీరు ఏమి చేస్తున్నారు?',
+    'what are you doing?': 'మీరు ఏమి చేస్తున్నారు?',
+    'see you later': 'తర్వాత కలుద్దాం',
+    'where are you': 'మీరు ఎక్కడ ఉన్నారు?',
+    'where are you?': 'మీరు ఎక్కడ ఉన్నారు?',
+    'i am coming': 'నేను వస్తున్నాను',
+    'sorry': 'క్షమించండి',
+    'goodbye': 'వీడ్కోలు',
+    'yes': 'అవును',
+    'no': 'కాదు',
+    'good afternoon': 'శుభ మధ్యాహ్నం',
+    'good evening': 'శుభ సాయంత్రం',
+    'take care': 'జాగ్రత్తగా ఉండండి',
+    'i love you': 'నేను నిన్ను ప్రేమిస్తున్నాను',
+  };
+
+  String cleanedMessage = message.trim().toLowerCase();
+
+  return translations[cleanedMessage] ?? message;
+}
+
+// 2. Main application
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -14,37 +48,37 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Demo Chat',
       theme: ThemeData(
-  brightness: Brightness.dark,
-  scaffoldBackgroundColor: const Color(0xFF0B141A),
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF0B141A),
 
-  appBarTheme: const AppBarTheme(
-    backgroundColor: Color(0xFF202C33),
-    foregroundColor: Colors.white,
-    elevation: 0,
-  ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF202C33),
+          foregroundColor: Colors.white,
+          elevation: 0,
+        ),
 
-  colorScheme: const ColorScheme.dark(
-    primary: Color(0xFF00A884),
-    secondary: Color(0xFF00A884),
-    surface: Color(0xFF202C33),
-  ),
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFF00A884),
+          secondary: Color(0xFF00A884),
+          surface: Color(0xFF202C33),
+        ),
 
-  inputDecorationTheme: const InputDecorationTheme(
-    filled: true,
-    fillColor: Color(0xFF202C33),
-    hintStyle: TextStyle(color: Colors.white54),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(25)),
-      borderSide: BorderSide.none,
-    ),
-  ),
-),
+        inputDecorationTheme: const InputDecorationTheme(
+          filled: true,
+          fillColor: Color(0xFF202C33),
+          hintStyle: TextStyle(color: Colors.white54),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(25)),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
       home: const ChatScreen(),
     );
   }
 }
 
-// Message model
+// 3. Message model
 class Message {
   final String sender;
   final String english;
@@ -61,7 +95,7 @@ class Message {
   });
 }
 
-// Main chat screen
+// 4. Chat screen
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
@@ -71,6 +105,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController controller = TextEditingController();
+
   final ScrollController scrollController = ScrollController();
 
   final Set<int> translatedMessages = {};
@@ -113,7 +148,7 @@ class _ChatScreenState extends State<ChatScreen> {
     ),
   ];
 
-  // Send message function
+  // 5. Send message function
   void sendMessage() {
     String text = controller.text.trim();
 
@@ -127,17 +162,17 @@ class _ChatScreenState extends State<ChatScreen> {
         Message(
           sender: 'Me',
           english: text,
-          telugu: text,
+          telugu: translateToTelugu(text),
           isMe: true,
           time: TimeOfDay.now().format(context),
         ),
       );
     });
 
-    // Clear the input field
+    // Clear input field
     controller.clear();
 
-    // Automatically scroll to the latest message
+    // Scroll to latest message
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (scrollController.hasClients) {
         scrollController.animateTo(
@@ -161,11 +196,11 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Ravi'),
-        backgroundColor: Colors.teal,
       ),
+
       body: Column(
         children: [
-          // Message list
+          // Display messages
           Expanded(
             child: ListView.builder(
               controller: scrollController,
@@ -175,6 +210,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 return ChatBubble(
                   message: messages[index],
                   isTranslated: translatedMessages.contains(index),
+
                   onTranslate: () {
                     setState(() {
                       if (translatedMessages.contains(index)) {
@@ -189,7 +225,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
 
-          // Message input section
+          // Message input
           MessageInput(
             controller: controller,
             onSend: sendMessage,
@@ -200,7 +236,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
-// Individual chat bubble
+// 6. Chat bubble widget
 class ChatBubble extends StatelessWidget {
   final Message message;
   final bool isTranslated;
@@ -219,19 +255,26 @@ class ChatBubble extends StatelessWidget {
       alignment: message.isMe
           ? Alignment.centerRight
           : Alignment.centerLeft,
+
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.all(12),
+
         constraints: const BoxConstraints(maxWidth: 300),
+
         decoration: BoxDecoration(
           color: message.isMe
-    ? const Color(0xFF005C4B)
-    : const Color(0xFF202C33),
+              ? const Color(0xFF005C4B)
+              : const Color(0xFF202C33),
+
+          borderRadius: BorderRadius.circular(12),
         ),
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+
           children: [
-            // Display English or Telugu
+            // Show English or Telugu
             Text(
               isTranslated ? message.telugu : message.english,
               style: const TextStyle(fontSize: 16),
@@ -239,17 +282,20 @@ class ChatBubble extends StatelessWidget {
 
             const SizedBox(height: 5),
 
-            // Translation button
+            // Translation toggle button
             TextButton(
               onPressed: onTranslate,
               child: Text(
-                isTranslated ? 'Show English' : 'Translate to Telugu',
+                isTranslated
+                    ? 'Show English'
+                    : 'Translate to Telugu',
               ),
             ),
 
-            // Message timestamp
+            // Timestamp
             Align(
               alignment: Alignment.bottomRight,
+
               child: Text(
                 message.time,
                 style: const TextStyle(
@@ -265,7 +311,7 @@ class ChatBubble extends StatelessWidget {
   }
 }
 
-// Message input widget
+// 7. Message input widget
 class MessageInput extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onSend;
@@ -280,15 +326,18 @@ class MessageInput extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(12),
+
       child: Row(
         children: [
           Expanded(
             child: TextField(
               controller: controller,
+
               decoration: const InputDecoration(
                 hintText: 'Type a message...',
                 border: OutlineInputBorder(),
               ),
+
               onSubmitted: (_) => onSend(),
             ),
           ),
