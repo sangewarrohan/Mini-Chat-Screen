@@ -44,7 +44,6 @@ final Map<String, String> translations = {
   "hello": "హలో",
   "hi": "హాయ్",
   "how are you": "నువ్వు ఎలా ఉన్నావు?",
-  "how are you?": "నువ్వు ఎలా ఉన్నావు?",
   "i am fine": "నేను బాగున్నాను",
   "good morning": "శుభోదయం",
   "good night": "శుభరాత్రి",
@@ -185,7 +184,7 @@ final Map<String, String> translations = {
 
 // TRANSLATION FUNCTION
 String translateToTelugu(String message) {
-  String cleanedMessage = message
+  final cleanedMessage = message
       .trim()
       .toLowerCase()
       .replaceAll(RegExp(r'[.!?,]+$'), '');
@@ -224,9 +223,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
   final Set<int> translatedMessages = {};
 
+  // Demo unread message count
+  final int unreadCount = 3;
+
+  // SAMPLE CHAT MESSAGES
   final List<Message> messages = [
     Message(
-      sender: 'John',
+      sender: 'Ravi',
       english: 'Hello!',
       telugu: 'హలో!',
       isMe: false,
@@ -240,7 +243,7 @@ class _ChatScreenState extends State<ChatScreen> {
       time: '10:01 AM',
     ),
     Message(
-      sender: 'John',
+      sender: 'Ravi',
       english: 'I am fine.',
       telugu: 'నేను బాగున్నాను.',
       isMe: false,
@@ -254,7 +257,7 @@ class _ChatScreenState extends State<ChatScreen> {
       time: '10:03 AM',
     ),
     Message(
-      sender: 'John',
+      sender: 'Ravi',
       english: 'I am studying.',
       telugu: 'నేను చదువుతున్నాను.',
       isMe: false,
@@ -264,7 +267,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   // SEND MESSAGE
   void sendMessage() {
-    String text = controller.text.trim();
+    final text = controller.text.trim();
 
     if (text.isEmpty) {
       return;
@@ -284,6 +287,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     controller.clear();
 
+    // Scroll to the newest message
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (scrollController.hasClients) {
         scrollController.animateTo(
@@ -305,12 +309,48 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // APP BAR
       appBar: AppBar(
-        title: const Text(
-          'Deo Chat',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Row(
+          children: [
+            const CircleAvatar(
+              backgroundColor: Color(0xFF005C4B),
+              child: Text(
+                'R',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+
+            const SizedBox(width: 10),
+
+            const Text(
+              'Ravi',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(width: 8),
+
+            if (unreadCount > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00A884),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '$unreadCount',
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+          ],
         ),
-        centerTitle: true,
       ),
 
       body: Column(
@@ -389,6 +429,7 @@ class ChatBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // SENDER NAME
             Text(
               message.sender,
               style: const TextStyle(
@@ -400,6 +441,7 @@ class ChatBubble extends StatelessWidget {
 
             const SizedBox(height: 5),
 
+            // MESSAGE TEXT
             Text(
               isTranslated ? message.telugu : message.english,
               style: const TextStyle(
@@ -410,6 +452,7 @@ class ChatBubble extends StatelessWidget {
 
             const SizedBox(height: 4),
 
+            // TIME AND TRANSLATION BUTTON
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -448,7 +491,7 @@ class ChatBubble extends StatelessWidget {
 }
 
 // MESSAGE INPUT WIDGET
-class MessageInput extends StatelessWidget {
+class MessageInput extends StatefulWidget {
   final TextEditingController controller;
   final VoidCallback onSend;
 
@@ -459,6 +502,33 @@ class MessageInput extends StatelessWidget {
   });
 
   @override
+  State<MessageInput> createState() => _MessageInputState();
+}
+
+class _MessageInputState extends State<MessageInput> {
+  // Check whether the message box contains text
+  bool get hasMessage => widget.controller.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(updateButton);
+  }
+
+  // Update the Send button whenever text changes
+  void updateButton() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(updateButton);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -466,12 +536,18 @@ class MessageInput extends StatelessWidget {
 
       child: Row(
         children: [
+          // TEXT INPUT
           Expanded(
             child: TextField(
-              controller: controller,
+              controller: widget.controller,
               style: const TextStyle(color: Colors.white),
               textInputAction: TextInputAction.send,
-              onSubmitted: (_) => onSend(),
+
+              onSubmitted: (_) {
+                if (hasMessage) {
+                  widget.onSend();
+                }
+              },
 
               decoration: InputDecoration(
                 hintText: 'Type a message...',
@@ -489,12 +565,12 @@ class MessageInput extends StatelessWidget {
 
           const SizedBox(width: 8),
 
+          // SEND BUTTON
           IconButton(
-            onPressed: onSend,
-            icon: const Icon(
-              Icons.send,
-              color: Color(0xFF00A884),
-            ),
+            onPressed: hasMessage ? widget.onSend : null,
+            icon: const Icon(Icons.send),
+            color: const Color(0xFF00A884),
+            disabledColor: Colors.grey,
           ),
         ],
       ),
